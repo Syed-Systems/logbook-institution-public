@@ -1,0 +1,74 @@
+# LogBook Institution — University LMS & Academic ERP — Full Reference (llms-full.txt)
+
+> Complete product, architecture, security, and FAQ reference for LogBook Institution — University LMS & Academic ERP by Syed Systems (SMCTi). Last updated: 2026-12-06.
+
+## Overview
+**LogBook Institution** is a multi-tenant university Learning Management System (LMS) and academic ERP under active development by **[Syed Systems](https://syedsystems.dev)** (division of **SMCTi**). Distinct from **LogBook** (the live individual professor PWA at `logbook.syedsystems.dev`), LogBook Institution combines a single static **Go** API binary (`chi v5`, `pgx v5`), **Next.js App Router**, and **PostgreSQL 16 Row-Level Security** to deliver comprehensive Moodle-class institutional workflows—plus offline-first grading, field-level score encryption, OBE/accreditation reporting, finance, and timetable generation—on modest 4 GB campus VMs.
+
+> **Product Distinction:** **LogBook Institution** (Go + Next.js university LMS/ERP in active development) is a separate product from **[LogBook](https://github.com/Syed-Systems/logbook-public)** (`logbook.syedsystems.dev`, live individual professor gradebook & attendance PWA).
+
+---
+
+# LogBook Institution Capabilities & Sequenced Tiers
+
+## Sequenced Institutional Roadmap
+LogBook Institution targets comprehensive university LMS and academic ERP coverage in disciplined release tiers (R1 Teaching Core completes before R3 specialized integrations):
+
+- **R1 — Teaching Core (Active Focus):** Courses, rosters, context/capability hierarchy, attendance, gradebook & completion engines, assignments, announcements, and tenant-isolated institutional administration.
+- **R2 — Academic Operations & Accreditation:** Offline-first grading sync, field-level score encryption, Outcome-Based Education (OBE) & accreditation reporting, white-label multi-tenancy, finance, and timetable generation.
+- **R3 — Standards & Ecosystem Parity:** SCORM, H5P, LTI, live virtual classroom integrations (e.g., BigBlueButton), Workshop/Lesson/Database activities, and inter-institutional networking.
+
+
+---
+
+# LogBook Institution System Architecture
+
+```mermaid
+flowchart LR
+    Web["University Portal
+(Next.js App Router)"] --> GoAPI["Single Static Go Binary
+(Go 1.26 · chi v5 · pgx v5)"]
+    GoAPI --> PG[("PostgreSQL 16
+org_id Row-Level Security")]
+```
+
+## Strict Engineering Invariants
+- **Single Database Writer:** Only the Go API reads from or writes to PostgreSQL—Next.js never queries the database directly, enforcing one unified authorization surface.
+- **JWT-Derived Tenant Scope:** `org_id` is always extracted from verified JWT claims, never trusted from client request bodies.
+- **Minimal Dependency Budget:** Strict direct Go dependency discipline (~7 direct Go dependencies) for fast builds, small binaries, and predictable security audits.
+- **Automated Isolation & Negative Permission Tests:** Every repository query pairs with a real-Postgres cross-tenant test proving Org A cannot access Org B, and every capability check includes negative denial tests.
+
+
+---
+
+# LogBook Institution Security & Tenant Isolation
+
+- **One Authorization Surface:** Go API owns all SQL and business-rule enforcement; frontend clients cannot bypass API middleware.
+- **Database-Enforced Multi-Tenancy:** Every table carries `org_id` with PostgreSQL 16 Row-Level Security and explicit tenant-scoped repository queries.
+- **Negative Capability Verification:** Permission suites assert both permitted roles and unauthorized denials.
+- **Planned Field-Level Score Encryption:** Protects sensitive academic score records alongside institutional privacy governance.
+
+Report security issues privately to **[info@syedsystems.dev](mailto:info@syedsystems.dev)** (48-business-hour SLA).
+
+
+---
+
+# LogBook Institution Frequently Asked Questions
+
+### How is LogBook Institution different from LogBook?
+**LogBook** (`logbook.syedsystems.dev`, [logbook-public](https://github.com/Syed-Systems/logbook-public)) is a live, free/premium offline-first gradebook and attendance workspace for individual professors. **LogBook Institution** is a separate, multi-tenant university LMS and academic ERP written in Go and Next.js for campus-wide deployments.
+
+### Why build a Go + Next.js university LMS instead of deploying Moodle?
+A standard Moodle install carries 57,000+ PHP files and 492 tables with high per-request overhead. LogBook Institution targets full institutional capability on a single compiled Go binary that runs smoothly on a 4 GB campus VM with native multi-tenancy, OBE reporting, and offline resilience.
+
+### How can a university discuss a pilot or deployment?
+Email **[info@syedsystems.dev](mailto:info@syedsystems.dev)** or request a consultation at **[syedsystems.dev/request-demo](https://syedsystems.dev/request-demo)**.
+
+
+---
+
+## Corporate Operator & Contact
+- Operating Brand: Syed Systems (https://syedsystems.dev)
+- Registered Entity: Syed Monsur Construction Technology & ideas Ltd. (SMCTi, https://smctiltd.com), Dhaka, Bangladesh
+- Official Hub: https://syed-systems.github.io/
+- Contact & Security: info@syedsystems.dev (48-business-hour SLA)
